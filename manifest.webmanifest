@@ -1,0 +1,2 @@
+{"name":"Sideways Drift","short_name":"Sideways","description":"3D drifting game with tuner cars, twelve tracks, events and no adverts. Plays offline.","start_url":"./","scope":"./","display":"fullscreen","orientation":"any","background_color":"#0c0e16","theme_color":"#0c0e16",
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
