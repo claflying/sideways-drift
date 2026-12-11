@@ -64,6 +64,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .peds{display:grid;gap:8px;align-items:end;pointer-events:auto}
 #br{grid-area:br}#gas{grid-area:gas;border-color:var(--c);color:var(--c)}#hb{grid-area:hb;border-color:var(--p);color:var(--p)}
 #gas.on{background:rgba(41,224,255,.3)}
+#both{grid-area:both;border-color:var(--a);color:var(--a);font-size:14px}#both.on{background:rgba(255,176,0,.3)}.ped.sml.wide{width:calc(96px*var(--cs))}
 .ped.big{width:calc(96px*var(--cs));height:calc(134px*var(--cs))}.ped.sml{width:calc(80px*var(--cs));height:calc(63px*var(--cs))}
 .ped{touch-action:none;border-radius:20px;border:2px solid rgba(255,255,255,.2);background:rgba(12,14,22,.55);color:var(--ink);font:700 16px/1.1 'Chakra Petch',system-ui,sans-serif;display:grid;place-items:center;text-align:center;cursor:pointer}
 .ped.on{background:rgba(255,46,136,.35)}#br.on{background:rgba(255,255,255,.25)}
@@ -118,7 +119,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--c);margin:0}
     <div id="whl" hidden><div id="whlI"><b></b></div><span>Turn the wheel</span></div>
     <div id="sbtn" hidden><button class="ped" id="sl" aria-label="Steer left">◀</button><button class="ped" id="sr" aria-label="Steer right">▶</button></div>
   </div>
-  <div class="peds" id="peds"><button class="ped" id="br">BRAKE</button><button class="ped" id="gas" hidden>GAS</button><button class="ped" id="hb">E-BRAKE</button></div>
+  <div class="peds" id="peds"><button class="ped" id="br">BRAKE</button><button class="ped" id="gas" hidden>GAS</button><button class="ped" id="both" aria-label="Gas and brake together">GAS +<br>BRAKE</button><button class="ped" id="hb">E-BRAKE</button></div>
 </div>
 
 <div class="scr" id="title"><div class="card sm">
@@ -126,13 +127,14 @@ input[type=range]{width:100%;height:36px;accent-color:var(--c);margin:0}
   <p class="lead">Nine tuner cars, twelve tracks plus reverse layouts, rain, eighteen events, no adverts. Steer, brake and pull the hydraulic handbrake. The car can accelerate on its own, or switch to manual gas in the garage.</p>
   <div class="row"><button class="b pri" id="play" style="flex:2 1 160px">Play</button><button class="b" id="evB" style="flex:1 1 120px">Events</button></div>
   <div class="row"><button class="b" id="howB">How to drift</button><button class="b" id="ctlB">Controls</button><button class="b" id="snd">Sound: on</button></div>
-  <div class="hint">Best in landscape. Keyboard: arrows or A/D steer, Space e-brake, S or Down brake, W or Up gas (manual), R reset, Esc pause.</div>
+  <div class="hint">Best in landscape. Keyboard: arrows or A/D steer, Space e-brake, S or Down brake, W or Up gas (manual), E gas + brake, R reset, Esc pause.</div>
 </div></div>
 
 <div class="scr" id="how" hidden><div class="card sm">
   <h2>How to drift</h2>
   <p><b>Weight transfer is everything.</b> Braking pushes load onto the front tyres, so the fronts bite and the rears go light. Turn in while the rear is light and it steps out.</p>
   <p><b>Hydraulic e-brake</b> locks the rear wheels instantly and pulls the clutch, so the engine revs freely. Let go and the clutch snaps back in with the revs up: a clutch kick that spins the rears.</p>
+  <p><b>Gas + brake</b> (left-foot braking) holds the throttle and brakes together. The car slows and weight moves onto the front tyres while the rears keep spinning, so you can tighten your line or scrub speed mid-drift without lifting. Keyboard: E.</p>
   <p><b>Reverse:</b> stop, then keep holding BRAKE (or S / down arrow) and the car drops into reverse, shown as R on the dash. Hold BRAKE to back up; press GAS, or on auto throttle just let go of BRAKE, to drive forward again.</p>
   <p><b>Hold it with the throttle.</b> With auto throttle the rears keep spinning once loose. On manual, feather the GAS: more throttle spins the rears and adds angle, lifting off shifts weight forward and tightens the line. Steer into the slide to countersteer. Let go of the pad and the front wheels follow the slide on their own, like a real wheel with caster.</p>
   <p><b>Score</b> builds with angle times speed. Keep drifts linked for a multiplier. Touching a wall loses the unbanked chain.</p>
@@ -166,6 +168,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--c);margin:0}
   <div class="lab h">Throttle</div><div class="tog"><button class="opt" data-thr="0">Auto<small>Car accelerates on its own</small></button><button class="opt" data-thr="1">Manual<small>Hold GAS to accelerate</small></button></div>
   <div class="lab h">Pedal order (manual throttle)</div><div class="tog" data-k="order"><button class="opt" data-v="gas">GAS on the outside<small>Big GAS at the screen edge</small></button><button class="opt" data-v="hb">E-BRAKE on the outside<small>Big E-BRAKE at the edge</small></button></div>
   <div class="lab h">Hand</div><div class="tog" data-k="hand"><button class="opt" data-v="right">Steer on the left<small>Pedals on the right</small></button><button class="opt" data-v="left">Steer on the right<small>Pedals on the left</small></button></div>
+  <div class="lab h">Gas + brake button</div><div class="tog" data-k="both"><button class="opt" data-v="1">Show<small>Left-foot braking in one press</small></button><button class="opt" data-v="0">Hide</button></div>
   <div class="lab h">Button size</div><div class="tog" data-k="size"><button class="opt" data-v="1">Normal</button><button class="opt" data-v="1.22">Large</button></div>
   <div class="row"><button class="b pri" id="ctlX">Done</button></div>
 </div></div>
@@ -248,7 +251,7 @@ const TH={
 /* ======================= SAVE ======================= */
 let SV={stars:{},best:{},car:'kit',lvl:'harbor',assist:1,snd:1,manual:0};
 try{Object.assign(SV,JSON.parse(localStorage.getItem('sideways-save')||'{}'))}catch(e){}
-SV.ctl=Object.assign({steer:'slider',hand:'right',order:'gas',size:1,sens:1},SV.ctl||{});
+SV.ctl=Object.assign({steer:'slider',hand:'right',order:'gas',size:1,sens:1,both:1},SV.ctl||{});
 SV.opt=Object.assign({mode:'solo',ghost:1,dir:'fwd',wx:'dry'},SV.opt||{});SV.ev=SV.ev||{};SV.tune=SV.tune||{};SV.look=SV.look||{};
 const tuneOf=car=>Object.assign({pow:100,lock:car.lock,fg:100,rg:100,stiff:50,roll:55},SV.tune[car.id]||{});
 const lookOf=car=>Object.assign({col:car.col,liv:'factory',num:(CARS.indexOf(car)*13+7)%99+1},SV.look[car.id]||{});
@@ -397,7 +400,7 @@ function step(c,inp,dt,mu){
 }
 function pedals(c,I,dt){ // reverse gear: hold BRAKE when stopped to back up; GAS (or letting go on auto) drives forward again
   const slow=Math.abs(c.u)<1.2,gasOn=I.thr>.5&&!I.brake;
-  if(!c.rev){c.revT=I.brake&&slow&&!I.hb?c.revT+dt:0;
+  if(!c.rev){c.revT=I.brake&&slow&&!I.hb&&I.thr<.5?c.revT+dt:0;
     if(c.revT>.35){c.rev=1;c.revT=0;c.gear=1;sfx.shift();if(st.mode==='race')banner('Reverse',600)}
     return I}
   if(gasOn||!I.brake&&!SV.manual){if(c.u>-1.2){c.rev=0;c.gear=1;return I}return{...I,thr:0,brake:1}} // moving back: GAS brakes first
@@ -631,7 +634,7 @@ function holdBtn(el,key){const on=new Set();const upd=()=>{inp[key]=on.size?1:0;
   el.addEventListener('pointerdown',e=>{e.preventDefault();on.add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch(_){}upd()});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{on.delete(e.pointerId);upd()});
   el.addEventListener('contextmenu',e=>e.preventDefault())}
-holdBtn($('hb'),'hb');holdBtn($('br'),'brake');holdBtn($('gas'),'gas');holdBtn($('sl'),'sl');holdBtn($('sr'),'sr');let thrS=0;
+holdBtn($('hb'),'hb');holdBtn($('br'),'brake');holdBtn($('gas'),'gas');holdBtn($('both'),'both');holdBtn($('sl'),'sl');holdBtn($('sr'),'sr');let thrS=0;
 // steering wheel: drag around the rim, springs back to centre when released
 const whl=$('whl'),whlI=$('whlI');let wId=null,wPrev=0,wRot=0;
 const wAng=e=>{const r=whl.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
@@ -647,9 +650,9 @@ function readInput(dt){
   if(wId===null)wRot+=clamp(-wRot,-dt*9,dt*9);whlI.style.transform='rotate('+wRot+'rad)';
   const raw=padId!==null?padSteer:wId!==null||Math.abs(wRot)>.01?wRot/1.6:kL;
   inp.steer=clamp(raw*SV.ctl.sens,-1,1);
-  inp.hbK=keys.Space?1:0;inp.brK=keys.ArrowDown||keys.KeyS?1:0;
-  const brake=inp.brake||inp.brK;
-  if(SV.manual){const g=inp.gas||keys.ArrowUp||keys.KeyW?1:0;thrS+=clamp(g-thrS,-dt*9,dt*6)}else thrS=brake?0:1; // manual gas eases on and off like a pedal
+  inp.hbK=keys.Space?1:0;inp.brK=keys.ArrowDown||keys.KeyS?1:0;const both=inp.both||keys.KeyE?1:0;
+  const brake=inp.brake||inp.brK||both;
+  if(SV.manual){const g=inp.gas||both||keys.ArrowUp||keys.KeyW?1:0;thrS+=clamp(g-thrS,-dt*9,dt*6)}else thrS=both||!brake?1:0; // manual gas eases on and off like a pedal
   return{steer:inp.steer,hb:inp.hb||inp.hbK,brake,thr:thrS}}
 
 /* ======================= GAME STATE ======================= */
@@ -766,7 +769,7 @@ function syncVis(dt){const c=st.car,v=st.vis;
   cam.position.copy(camPos);if(st.shake>0){cam.position.x+=(Math.random()-.5)*st.shake*.4;cam.position.y+=(Math.random()-.5)*st.shake*.3;st.shake=Math.max(0,st.shake-dt*3)}
   look.set(c.x+Math.cos(ch)*3,.8,c.z+Math.sin(ch)*3);cam.lookAt(look);
   sun.position.set(c.x+20,40,c.z+12);sun.target.position.set(c.x,0,c.z)}
-const readBrake=()=>inp.brake||inp.brK;
+const readBrake=()=>inp.brake||inp.brK||inp.both||keys.KeyE;
 
 /* ======================= HUD ======================= */
 function hud(){const c=st.car;if(!c)return;
@@ -801,9 +804,12 @@ function applyCtl(){ // pedal grid: the outer (big) button sits at the screen ed
   const C=SV.ctl,ctl=$('ctl'),man=!!SV.manual;ctl.classList.toggle('lg',C.size>1);ctl.classList.toggle('lh',C.hand==='left');
   $('pad').hidden=C.steer!=='slider';$('whl').hidden=C.steer!=='wheel';$('sbtn').hidden=C.steer!=='buttons';$('gas').hidden=!man;
   let rows,big;if(!man){rows=['br hb'];big='hb'}else if(C.order==='gas'){rows=['br gas','hb gas'];big='gas'}else{rows=['br hb','gas hb'];big='hb'}
+  const sb=!!C.both;$('both').hidden=!sb;
+  if(sb){if(!man)rows=['both hb','br hb'];else if(C.order==='gas')rows=['. both',...rows];else rows=['br hb','both hb','gas hb']}
   if(C.hand==='left')rows=rows.map(r=>r.split(' ').reverse().join(' '));
   $('peds').style.gridTemplateAreas=rows.map(r=>'"'+r+'"').join(' ');
-  for(const id of['br','gas','hb']){$(id).classList.toggle('big',id===big);$(id).classList.toggle('sml',id!==big)}}
+  for(const id of['br','gas','hb']){$(id).classList.toggle('big',id===big);$(id).classList.toggle('sml',id!==big)}
+  $('both').className='ped sml'+(man&&C.order==='gas'?' wide':'');}
 $('snd').onclick=()=>{SV.snd=SV.snd?0:1;save();$('snd').textContent='Sound: '+(SV.snd?'on':'off')};$('snd').textContent='Sound: '+(SV.snd?'on':'off');
 $('gBack').onclick=()=>show('title');$('go').onclick=()=>{st.event=null;startRace()};
 function pause(){if(st.mode!=='race')return;st.mode='paused';show('pause');$('ctl').hidden=true;syncAssist();updAudio(st.car,false)}
